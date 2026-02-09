@@ -1,0 +1,1 @@
+Repositório de documentação da etapa de extração de dados da ferramenta github copilot
