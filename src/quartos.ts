@@ -40,30 +40,60 @@ export interface QuartoRepository {
     listar(): Quarto[];
 }
 
+export class QuartoDuplicadoError extends Error {
+    constructor(numero: number) {
+        super(`Numero de quarto ja cadastrado: ${numero}.`);
+        this.name = "QuartoDuplicadoError";
+    }
+}
+
+export class QuartoNaoEncontradoError extends Error {
+    constructor(numero: number) {
+        super(`Quarto nao encontrado: ${numero}.`);
+        this.name = "QuartoNaoEncontradoError";
+    }
+}
+
 // Implementacao simples para testes e desenvolvimento local.
 export class InMemoryQuartoRepository implements QuartoRepository {
     private readonly quartos = new Map<number, Quarto>();
 
     adicionar(quarto: Quarto): void {
         if (this.quartos.has(quarto.numero)) {
-            throw new Error("Numero de quarto ja cadastrado.");
+            throw new QuartoDuplicadoError(quarto.numero);
         }
-        this.quartos.set(quarto.numero, quarto);
+        this.quartos.set(quarto.numero, this.clonar(quarto));
     }
 
     atualizar(quarto: Quarto): void {
         if (!this.quartos.has(quarto.numero)) {
-            throw new Error("Quarto nao encontrado.");
+            throw new QuartoNaoEncontradoError(quarto.numero);
         }
-        this.quartos.set(quarto.numero, quarto);
+        this.quartos.set(quarto.numero, this.clonar(quarto));
     }
 
     obter(numero: number): Quarto | undefined {
-        return this.quartos.get(numero);
+        const quarto = this.quartos.get(numero);
+        return quarto ? this.clonar(quarto) : undefined;
     }
 
     listar(): Quarto[] {
-        return Array.from(this.quartos.values());
+        return Array.from(this.quartos.values()).map((quarto) => this.clonar(quarto));
+    }
+
+    private clonar(quarto: Quarto): Quarto {
+        return new Quarto({
+            numero: quarto.numero,
+            capacidade: quarto.capacidade,
+            tipo: quarto.tipo,
+            precoHora: quarto.precoHora,
+            temFrigobar: quarto.temFrigobar,
+            temCafeManha: quarto.temCafeManha,
+            temArCondicionado: quarto.temArCondicionado,
+            temTV: quarto.temTV,
+            status: quarto.status,
+            camas: Array.from(quarto.camas),
+        });
     }
 }
 
